@@ -25,5 +25,5 @@ def setup(name: str, *, search_type: str) -> WebAdapter:
             {"query": case.question, "type": search_type, "numResults": 10, "contents": {"highlights": True}},
             None, 45,
         )
-    return WebAdapter(name, "https://docs.exa.ai/reference/search", ("EXA_API_KEY",), build, _parse)
+    return WebAdapter(name, "https://exa.ai/docs/reference/search", ("EXA_API_KEY",), build, _parse)
 

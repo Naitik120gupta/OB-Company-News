@@ -1,16 +1,9 @@
 tool: exa
 setups:
-  exa_instant:
+  exa_lite:
     class: main
     settings:
-      search_type: instant
+      search_type: lite
     pricing:
-      list_usd: 0.007
-      basis: list
-  exa_fast:
-    class: main
-    settings:
-      search_type: fast
-    pricing:
-      list_usd: 0.007
+      list_usd: 0.004
       basis: list
