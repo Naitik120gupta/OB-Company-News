@@ -14,7 +14,8 @@ EXTRACT_PROMPT = (
     "When results disagree, prefer the one that matches every detail in the question. "
     "Never answer from outside knowledge. "
     "For questions about when something launched, became available or was announced, use the date in the press "
-    "release dateline (e.g. 'DALLAS, Aug. 5, 2026'), not listing, version, URL or crawl dates. "
+    "release dateline (e.g. 'DALLAS, Aug. 5, 2026') only when the results don't state the date of the event "
+    "itself; never use listing, version, URL or crawl dates. "
     "Resolve relative dates such as 'this year' or 'next month' from the article's own date."
 )
 
