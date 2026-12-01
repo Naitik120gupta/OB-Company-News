@@ -49,6 +49,7 @@ def _cell(case: Case, result: SearchResult, evaluation: dict[str, Any] | None, a
         "expected_answer": case.expected_answer,
         "ground_truth_url": case.ground_truth_url,
         "cells": [item.model_dump() for item in case.cells],
+        "accepted_answers": case.accepted_answers,
         "endpoint": result.endpoint,
         "surface": result.surface,
         "ok": result.audit.ok,
@@ -140,6 +141,7 @@ def evaluate_run(run_dir: Path, *, workers: int = 4) -> None:
             id=cell["case_id"], question=cell["question"], company_domain=cell.get("company_domain", ""),
             pattern=cell.get("pattern", ""), expected_answer=cell.get("expected_answer", ""),
             ground_truth_url=cell.get("ground_truth_url", ""), cells=cell.get("cells") or [],
+            accepted_answers=cell.get("accepted_answers") or [],
         )
         audit = read_json(run_dir / cell["audit_path"])
         result = SearchResult(

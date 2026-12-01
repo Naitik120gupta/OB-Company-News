@@ -4,7 +4,8 @@ from harness.models import AccuracyVerdict, Case, ExtractVerdict, Hit, RecallVer
 
 from .bedrock import call_json
 
-# Both prompts are the ones the published board was graded with, word for word.
+# Both prompts match main-bench's official Company News judge word for word
+# (SCORE_PROMPT in rejudge_official_gold_opus.py, AR_PROMPT in rejudge_official_ar_opus.py).
 ACCURACY_PROMPT = """Score the extracted answer against gold. correct=true only if every gold cell is present in the answer. Synonyms and equivalent numeric forms are allowed. Count as correct an answer that states the same fact in another form: a year the question implies, or a street address without city/ZIP. A parent company, subsidiary, sibling business or broader product family is a different entity, not another form of the same fact, so it is incorrect unless it is in accepted_answers. If accepted_answers is given, the answer is also correct when it states any accepted answer. Do not use outside knowledge or the search snippets.
 
 ### RESPONSE FORMAT (CRITICAL)
@@ -27,7 +28,8 @@ that snippet alone, without outside knowledge. Synonyms and equivalent numeric
 forms are allowed (eleven million = $11 million = $11M). Digit coincidence is
 not enough: do not treat "2.0" as matching "2026", or "$20M" as matching
 "$11 million". Stale directory pages that name a different person, company, or
-round are not answer-bearing.
+round are not answer-bearing. If accepted_answers is given, a snippet that
+states any accepted answer is also answer-bearing.
 
 Ranks are 1-indexed in the order the snippets are listed.
 
@@ -63,12 +65,12 @@ def judge_recall(case: Case, hits: list[Hit]) -> tuple[RecallVerdict, dict[str, 
         {"rank": index, "title": row.title[:300], "url": row.url, "snippet": row.snippet}
         for index, row in enumerate(hits[:10], 1)
     ]
-    parsed, tokens = call_json(
-        RECALL_PROMPT,
-        {"question": case.question, "expected_answer": case.expected_answer,
-         "cells": [cell.model_dump() for cell in case.cells], "snippets": snippets},
-        max_tokens=2048,
-    )
+    payload = {"question": case.question, "expected_answer": case.expected_answer,
+               "cells": [cell.model_dump() for cell in case.cells], "snippets": snippets}
+    if case.accepted_answers:
+        # Same accepted forms the accuracy judge gets, so recall and accuracy agree on what counts.
+        payload["accepted_answers"] = case.accepted_answers
+    parsed, tokens = call_json(RECALL_PROMPT, payload, max_tokens=2048)
     verdict = RecallVerdict.model_validate(parsed)
     verdict.bearing_ranks = [rank for rank in verdict.bearing_ranks if rank <= len(snippets)]
     return verdict, tokens
