@@ -7,7 +7,13 @@ from harness.openai_client import parse_openai
 
 EXTRACT_PROMPT = (
     "Answer only from the provided search snippets. No extra research. "
-    "If the snippets do not contain the fact, answer empty. Do not use outside knowledge."
+    "If the snippets do not contain the fact, answer empty. Do not use outside knowledge. "
+    "Read all results before answering empty. "
+    "Answer the exact entity the question names (the same person, product or company unit), not a related one. "
+    "If the results clearly imply the answer, give it: for example, when a profile lists someone's previous "
+    "employers in order, the one listed right after the current employer is where they worked immediately before. "
+    "When results disagree, prefer the one that matches every detail in the question. "
+    "Never answer from outside knowledge."
 )
 
 MODEL_ONLY_PROMPT = (

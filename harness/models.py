@@ -18,6 +18,7 @@ class Case(BaseModel):
     expected_answer: str = ""
     ground_truth_url: str = ""
     cells: list[GoldCell] = Field(default_factory=list)
+    accepted_answers: list[str] = Field(default_factory=list)
     metadata: dict[str, Any] = Field(default_factory=dict)
 
     @classmethod
@@ -25,7 +26,7 @@ class Case(BaseModel):
         gold = row.get("gold") if isinstance(row.get("gold"), dict) else {}
         known = {
             "id", "question", "company_domain", "pattern", "recipe",
-            "expected_answer", "ground_truth", "ground_truth_url", "cells", "gold",
+            "expected_answer", "ground_truth", "ground_truth_url", "cells", "gold", "accepted_answers",
         }
         return cls(
             id=str(row["id"]),
@@ -35,6 +36,7 @@ class Case(BaseModel):
             expected_answer=str(row.get("expected_answer") or row.get("ground_truth") or ""),
             ground_truth_url=str(row.get("ground_truth_url") or gold.get("primary_url") or ""),
             cells=row.get("cells") or gold.get("cells") or [],
+            accepted_answers=[str(a) for a in (row.get("accepted_answers") or gold.get("accepted_answers") or [])],
             metadata={key: value for key, value in row.items() if key not in known},
         )
 

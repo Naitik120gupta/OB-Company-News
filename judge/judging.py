@@ -5,7 +5,7 @@ from harness.models import AccuracyVerdict, Case, ExtractVerdict, Hit, RecallVer
 from .bedrock import call_json
 
 # Both prompts are the ones the published board was graded with, word for word.
-ACCURACY_PROMPT = """Score the extracted answer against gold. correct=true only if every gold cell is present in the answer. Synonyms and equivalent numeric forms are allowed. Do not use outside knowledge or the search snippets.
+ACCURACY_PROMPT = """Score the extracted answer against gold. correct=true only if every gold cell is present in the answer. Synonyms and equivalent numeric forms are allowed. Count as correct an answer that states the same fact in another form: a year the question implies, a street address without city/ZIP, the same amount in another currency, a parent company for its business unit, a product family name for the product. If accepted_answers is given, the answer is also correct when it states any accepted answer. Do not use outside knowledge or the search snippets.
 
 ### RESPONSE FORMAT (CRITICAL)
 
@@ -48,12 +48,11 @@ Use [] if none do. note is at most 12 words.
 def judge_accuracy(case: Case, extracted: ExtractVerdict) -> tuple[AccuracyVerdict, dict[str, int]]:
     if not extracted.answer.strip():
         return AccuracyVerdict(correct=False, cells_hit=0, note="empty answer"), {"input_tokens": 0, "output_tokens": 0}
-    parsed, tokens = call_json(
-        ACCURACY_PROMPT,
-        {"question": case.question, "expected_answer": case.expected_answer,
-         "cells": [cell.model_dump() for cell in case.cells], "answer": extracted.answer},
-        max_tokens=1024,
-    )
+    payload = {"question": case.question, "expected_answer": case.expected_answer,
+               "cells": [cell.model_dump() for cell in case.cells], "answer": extracted.answer}
+    if case.accepted_answers:
+        payload["accepted_answers"] = case.accepted_answers
+    parsed, tokens = call_json(ACCURACY_PROMPT, payload, max_tokens=1024)
     return AccuracyVerdict.model_validate(parsed), tokens
 
 

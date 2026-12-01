@@ -12,3 +12,11 @@ def test_case_accepts_legacy_gold_shape():
     assert case.pattern == "hires"
     assert case.cells[0].value == "Ada"
 
+
+
+def test_case_reads_optional_accepted_answers():
+    case = Case.from_record({"id": "two", "question": "When?", "expected_answer": "August 2026",
+                             "accepted_answers": ["August 2026", "August"]})
+    assert case.accepted_answers == ["August 2026", "August"]
+    assert "accepted_answers" not in case.metadata
+    assert Case.from_record({"id": "three", "question": "Who?"}).accepted_answers == []
