@@ -7,7 +7,15 @@ from harness.openai_client import parse_openai
 
 EXTRACT_PROMPT = (
     "Answer only from the provided search snippets. No extra research. "
-    "If the snippets do not contain the fact, answer empty. Do not use outside knowledge."
+    "If the snippets do not contain the fact, answer empty. Do not use outside knowledge. "
+    "Read all results before answering empty. "
+    "Answer the exact entity the question names (the same person, product or company unit), not a related one. "
+    "If the results clearly imply the answer, give it. "
+    "When results disagree, prefer the one that matches every detail in the question. "
+    "Never answer from outside knowledge. "
+    "For questions about when something launched, became available or was announced, use the date in the press "
+    "release dateline (e.g. 'DALLAS, Aug. 5, 2026'), not listing, version, URL or crawl dates. "
+    "Resolve relative dates such as 'this year' or 'next month' from the article's own date."
 )
 
 MODEL_ONLY_PROMPT = (

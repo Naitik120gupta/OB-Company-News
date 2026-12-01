@@ -25,6 +25,7 @@ Ground-truth fields used by `judge/`:
 | `expected_answer` | string | Expected answer in plain text. |
 | `cells` | array | Required facts that must all appear for an answer to count as correct. |
 | `ground_truth_url` | string | Source URL containing the verified answer. |
+| `accepted_answers` | array | Optional. Other forms of the same fact the judge also accepts (for example `"August"` for `"August 2026"`). |
 
 Optional fields, kept on each result for analysis:
 
