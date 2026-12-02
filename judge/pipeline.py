@@ -3,7 +3,7 @@ from __future__ import annotations
 import os
 from typing import Any
 
-from harness.models import Case, SearchResult
+from harness.models import Case, ExtractVerdict, SearchResult
 
 from .bedrock import model_id
 from .extraction import agent_answer, extract, model_only_answer
@@ -15,6 +15,9 @@ def _answer(case: Case, result: SearchResult):
         return model_only_answer(case)
     hits = result.hits if result.audit.ok else []
     if result.surface == "agent":
+        if "answer" in result.audit.request:  # a model that searched and answered in one call (openai_web_search)
+            request = result.audit.request
+            return ExtractVerdict(answer=request["answer"], cited_url=request.get("cited_url") or ""), {"input_tokens": 0, "output_tokens": 0}
         return agent_answer(hits), {"input_tokens": 0, "output_tokens": 0}
     return extract(case, hits)
 

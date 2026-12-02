@@ -27,6 +27,7 @@ TOOLS = (
     "serp",
     "linkup",
     "keenable",
+    "openai_web_search",
     "model_only",
 )
 

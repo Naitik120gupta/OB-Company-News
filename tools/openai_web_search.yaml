@@ -1,0 +1,14 @@
+tool: openai_web_search
+setups:
+  # The extract model with OpenAI's built-in web search, under the bench protocol: one search of the question as
+  # written, no page fetch. The answer is graded as written; the search results are its hits.
+  # Runs only when named: --endpoints openai_web_search
+  openai_web_search:
+    class: baseline
+    settings:
+      search_context_size: medium
+    pricing:
+      # $10 / 1,000 web search requests; the call's tokens, search content included, are added at the
+      # extract model's price. https://developers.openai.com/api/docs/pricing (2026-12-01)
+      credit_usd: 0.01
+      basis: credits
