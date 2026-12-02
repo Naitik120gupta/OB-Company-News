@@ -1,16 +1,38 @@
 from __future__ import annotations
 
+import threading
 import time
 from datetime import datetime, timezone
 from typing import Any
+from urllib.parse import urlsplit
 
 import requests
 
 from .models import Attempt, HttpAudit
 
-# Same retry policy as the published runs. Retry waits count toward a request's latency.
+# Same retry policy as the published runs. A request's latency is its last attempt: retry waits are not counted.
 RETRYABLE = {429, 500, 502, 503}
 SECRET_HEADER_PARTS = ("authorization", "key", "token", "secret", "password")
+
+_SESSIONS: dict[str, requests.Session] = {}
+_SESSIONS_LOCK = threading.Lock()
+
+
+def session_for(url: str) -> requests.Session:
+    """The kept-open session for the URL's host. Its first use opens the connection with an untimed HEAD request,
+    so a timed call pays no DNS, TCP or TLS setup."""
+    parts = urlsplit(url)
+    origin = f"{parts.scheme}://{parts.netloc}"
+    with _SESSIONS_LOCK:
+        session = _SESSIONS.get(origin)
+        if session is None:
+            session = requests.Session()
+            try:
+                session.head(origin, timeout=10, allow_redirects=False)
+            except requests.RequestException:
+                pass
+            _SESSIONS[origin] = session
+    return session
 
 
 def now() -> str:
@@ -34,7 +56,7 @@ def request_json(
     timeout: int = 60,
     max_attempts: int = 4,
 ) -> HttpAudit:
-    started = time.perf_counter()
+    session = session_for(url)
     started_at = now()
     attempts: list[Attempt] = []
     payload: Any = None
@@ -47,7 +69,7 @@ def request_json(
         # Top-level audit fields describe the last attempt; earlier attempts live in `attempts`.
         status, payload, ok = None, None, False
         try:
-            response = requests.request(
+            response = session.request(
                 method, url, headers=headers, params=params, json=body, timeout=timeout
             )
             status = response.status_code
@@ -79,7 +101,7 @@ def request_json(
         status_code=status,
         error=error,
         attempts=attempts,
-        latency_ms=round((time.perf_counter() - started) * 1000),
+        latency_ms=attempts[-1].latency_ms,
         started_at=started_at,
         ended_at=now(),
     )

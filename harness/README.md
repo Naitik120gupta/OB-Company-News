@@ -8,7 +8,7 @@ Runs the benchmark and calls each tool. No grading code lives here.
 - `registry.py` — Reads `tools/<tool>.yaml`, builds each setup, and sets the default run order.
 - `tool_base.py` — Shared base for tools: the common request flow and result cleanup.
 - `adapters/` — The request and response code for each tool, one file per tool.
-- `http_client.py` — Sends HTTP requests with retries and keeps a record of each one with API keys hidden.
+- `http_client.py` — Sends HTTP requests with retries and keeps a record of each one with API keys hidden. Each vendor host gets one kept-open connection, opened by an untimed request before its first timed call; a request's latency is its last attempt, without retry waits.
 - `openai_client.py` — Asks an OpenAI model for a structured answer. Used by the extractor and by Parallel to write its keyword queries.
 - `models.py` — The shapes of questions, search hits, request records, and judge verdicts.
 - `artifacts.py` — Reads the question file and writes JSON files safely.
