@@ -18,6 +18,7 @@ def test_accuracy_keeps_failures_in_denominator_and_latency_keeps_failed_request
     row = aggregate(cells, PRICE)[0]
     assert row["accuracy_pct"] == 50.0
     assert row["mean_latency_ms"] == 500.0
+    assert row["median_latency_ms"] == 500.0
     assert row["successful_requests"] == 1
     assert row["source_recall_5_pct"] == 50.0
 
