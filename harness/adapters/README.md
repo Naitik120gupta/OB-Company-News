@@ -19,8 +19,9 @@ Web search tools take the question as written:
 - `seltz.py` — Seltz search, web scope: full content (`seltz_web`) or the highest-scoring passages (`seltz_web_snippets`).
 - `you.py` — You.com search with highlights.
 
-The baseline needs no tool:
+Baselines that use the extract model alone:
 
 - `model_only.py` — Makes no call; the extract model answers from its own knowledge.
+- `openai_web_search.py` — The extract model with OpenAI's built-in web search. One call per question: one search of the question as written, no page fetch, then the model answers. The results are the hits; a response that searches again or opens a page is graded as a miss.
 
 Each file ends with `setup(name, ...)`. Its arguments are the `settings` from the tool's yaml file.

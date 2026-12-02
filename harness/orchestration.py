@@ -56,7 +56,7 @@ def _cell(case: Case, result: SearchResult, evaluation: dict[str, Any] | None, a
         "status_code": result.audit.status_code,
         # Cost inputs: credits a credit-billed tool reports, and extract-model tokens a tool spent on its request.
         "credits_used": result.audit.request.get("credits_used"),
-        "tool_llm_tokens": (result.audit.request.get("query_plan") or {}).get("tokens"),
+        "tool_llm_tokens": result.audit.request.get("llm_tokens") or (result.audit.request.get("query_plan") or {}).get("tokens"),
         "error": result.audit.error,
         "latency_ms": result.audit.latency_ms,
         "started_at": result.audit.started_at,
