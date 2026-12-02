@@ -13,7 +13,7 @@ General web search APIs and dedicated company-news indexes are evaluated on fact
 - **Fixed protocol:** One query per question, no query rewriting, and no secondary page fetch. Parallel is the exception: its API takes an objective plus keyword queries, which the extract model writes (`harness/adapters/parallel.py`).
 - **Outside the default run:** `firecrawl_agent_apollo` is an agent that may search, fetch pages and call Apollo; its answer is graded as written. `model_only` is a no-search baseline. `openai_web_search` is the extract model with OpenAI's built-in web search, under the same protocol: one search of the question as written, no page fetch. Its answer is graded as written, and the search results are its hits. All three run only when named with `--endpoints`.
 - **Scoring:** `judge/extraction.py` extracts an answer from the returned snippets alone, and `judge/judging.py` grades the extracted answer against ground-truth facts (`cells`) and checks snippet provenance.
-- **Headline metrics:** Extracted-answer accuracy, cost per 1,000 correct answers, latency, and token efficiency.
+- **Headline metrics:** Extracted-answer accuracy, cost per 1,000 correct answers, median latency per request, and token efficiency.
 
 ## Tools evaluated
 
