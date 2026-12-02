@@ -92,7 +92,8 @@ def run_benchmark(
         "case_count": len(cases),
         "endpoints": [adapter.name for adapter in adapters],
         "case_concurrency": 1,
-        "provider_calls_within_case": "parallel",
+        "provider_calls_within_case": "sequential",
+        "calls_in_flight": 1,
         "max_results": 10,
         "search_only": search_only,
         "started_at": datetime.now(timezone.utc).isoformat(),
@@ -100,11 +101,7 @@ def run_benchmark(
 
     for case_number, case in enumerate(cases, 1):
         pending = [adapter for adapter in adapters if not (resume and _cell_path(run_dir, case.id, adapter.name).exists())]
-        fetched: dict[str, SearchResult] = {}
-        with ThreadPoolExecutor(max_workers=max(1, len(pending))) as pool:
-            futures = {pool.submit(adapter.search, case): adapter.name for adapter in pending}
-            for future in as_completed(futures):
-                fetched[futures[future]] = future.result()
+        fetched: dict[str, SearchResult] = {adapter.name: adapter.search(case) for adapter in pending}
 
         def finish(endpoint: str) -> tuple[str, dict[str, Any]]:
             result = fetched[endpoint]
