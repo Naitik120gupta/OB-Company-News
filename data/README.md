@@ -4,12 +4,14 @@ No question files are committed to this folder.
 
 ## Public vs. held-out evaluation sets
 
-- **Public split:** Published on Hugging Face at [`openbenchmarks/OB-News-Websearch`](https://huggingface.co/datasets/openbenchmarks/OB-News-Websearch).
+- **Public split:** Published on Hugging Face at [`openbenchmarks/OB-Company-News`](https://huggingface.co/datasets/openbenchmarks/OB-Company-News).
 - **Held-out split (private):** The evaluation set used for the published leaderboard stays private so tools cannot train on it. Pass your own dataset file with `python -m harness run --dataset <path>`.
 
 ## Files and schema
 
-A JSON array, or a JSON object with the array under `cases`, `samples`, or `items`.
+A JSON array, a JSON object with the array under `cases`, `samples`, or `items`, or JSONL (one question per line).
+
+The public split is JSONL with only `question` and `answer` and runs as published: a question with no `id` gets one from its position (`q001`, `q002`, ...), and `answer` is read as `expected_answer`. A question with no `cells` is graded on `expected_answer` as a single cell.
 
 Required fields per question:
 
@@ -34,4 +36,4 @@ Optional fields, kept on each result for analysis:
 | `company_domain` | string | Target company domain. |
 | `pattern` | string | Event category (for example, `hires` or `acquires`). |
 
-Legacy field names (`ground_truth`, `recipe`, `gold.cells`, `gold.domain`, `gold.primary_url`) are also accepted.
+Legacy field names (`answer`, `ground_truth`, `recipe`, `gold.cells`, `gold.domain`, `gold.primary_url`) are also accepted.

@@ -35,17 +35,23 @@ class Case(BaseModel):
     def from_record(cls, row: dict[str, Any]) -> "Case":
         gold = row.get("gold") if isinstance(row.get("gold"), dict) else {}
         known = {
-            "id", "question", "company_domain", "pattern", "recipe",
+            "id", "question", "company_domain", "pattern", "recipe", "answer",
             "expected_answer", "ground_truth", "ground_truth_url", "cells", "gold", "accepted_answers",
         }
+        expected_answer = str(row.get("expected_answer") or row.get("ground_truth") or row.get("answer") or "")
+        cells = row.get("cells") or gold.get("cells") or []
+        if not cells and expected_answer.strip():
+            # With no cells the judge's "every gold cell is present" rule is true for any answer,
+            # so a question that only has an answer (the public split) grades on that answer.
+            cells = [{"label": "answer", "value": expected_answer}]
         return cls(
             id=str(row["id"]),
             question=str(row["question"]),
             company_domain=str(row.get("company_domain") or gold.get("domain") or ""),
             pattern=str(row.get("pattern") or row.get("recipe") or ""),
-            expected_answer=str(row.get("expected_answer") or row.get("ground_truth") or ""),
+            expected_answer=expected_answer,
             ground_truth_url=str(row.get("ground_truth_url") or gold.get("primary_url") or ""),
-            cells=row.get("cells") or gold.get("cells") or [],
+            cells=cells,
             accepted_answers=row.get("accepted_answers") or gold.get("accepted_answers") or [],
             metadata={key: value for key, value in row.items() if key not in known},
         )
