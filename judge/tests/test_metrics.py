@@ -49,3 +49,29 @@ def test_source_match_accepts_same_host_and_file_name():
     assert source_rank([{"url": "https://x.com"}, {"url": "https://acme.com/news/2026/cfo-hire.html/"}], gold) == 2
     assert source_rank([{"url": "https://acme.com/amp/cfo-hire.html?x=1"}], gold) == 1
     assert source_rank([{"url": "https://other.com/cfo-hire.html"}], gold) is None
+
+
+def test_query_id_identifies_the_article():
+    gold = "https://example.com/news?id=100"
+    assert source_rank([{"url": "https://example.com/news?id=200"}], gold) is None
+    assert source_rank([{"url": "https://example.com/news"}], gold) is None
+    assert source_rank([{"url": "https://example.com/news?id=200"}, {"url": "https://www.example.com/news?id=100"}], gold) == 2
+
+
+def test_tracking_params_and_param_order_do_not_matter():
+    gold = "https://example.com/article.php?id=7&cat=biz&utm_source=newsletter"
+    assert source_rank([{"url": "https://example.com/article.php?cat=biz&id=7"}], gold) == 1
+    assert source_rank([{"url": "https://example.com/article.php?id=7&cat=biz&fbclid=abc&utm_medium=x"}], gold) == 1
+    assert source_rank([{"url": "https://example.com/article.php?id=7&cat=tech"}], gold) is None
+
+
+def test_file_name_fallback_also_checks_the_query_id():
+    gold = "https://acme.com/news/story.html?p=10"
+    assert source_rank([{"url": "https://acme.com/amp/story.html?p=10"}], gold) == 1
+    assert source_rank([{"url": "https://acme.com/amp/story.html?p=11"}], gold) is None
+
+
+def test_issue_9_distinct_article_ids_score_zero_source_recall():
+    cells = [_cell(ground_truth_url="https://example.com/news?id=100",
+                   hits=[{"url": "https://example.com/news?id=200", "title": "", "snippet": ""}])]
+    assert aggregate(cells, PRICE)[0]["source_recall_5_pct"] == 0.0

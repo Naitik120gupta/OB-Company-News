@@ -4,13 +4,17 @@ from collections import defaultdict
 from pathlib import Path
 from statistics import mean, median
 from typing import Any
-from urllib.parse import urlparse
+from urllib.parse import parse_qsl, urlparse
 
 # Extract model list price, USD per million tokens. Its calls (the extractor, and Parallel's query plan)
 # are part of each setup's cost; the judge's calls are not.
 EXTRACT_USD_PER_M = {"input": 0.40, "output": 1.60}
 # An auth or payment error is not billed by the tool; any other answered request is.
 UNBILLED_STATUS = {401, 402, 403}
+# Query keys that track a click rather than identify a page; any key starting with utm_ is also dropped.
+# Every other key (id=, p=, article=, ...) can identify the article, so it has to match.
+TRACKING_PARAMS = frozenset({"fbclid", "gclid", "dclid", "gbraid", "wbraid", "msclkid", "yclid", "igshid", "mc_cid",
+                             "mc_eid", "_ga", "_gl", "ref", "ref_src", "ref_url", "cmpid", "ocid", "smid", "smtyp"})
 
 
 def _pct(numerator: int, denominator: int) -> float:
@@ -30,15 +34,25 @@ def _url_key(url: str) -> str:
     return f"{parsed.netloc.lower().removeprefix('www.')}{parsed.path.rstrip('/')}"
 
 
+def _content_params(url: str) -> set[tuple[str, str]]:
+    """Query parameters that can identify content: everything except tracking keys."""
+    pairs = parse_qsl(urlparse((url or "").strip()).query, keep_blank_values=True)
+    return {(k, v) for k, v in pairs if not k.lower().startswith("utm_") and k.lower() not in TRACKING_PARAMS}
+
+
 def source_rank(hits: list[dict[str, Any]], gold_url: str) -> int | None:
-    """Rank of the ground-truth page: the same URL, or the same host with the gold page's file name in the path."""
+    """Rank of the ground-truth page: the same URL, or the same host with the gold page's file name in the path.
+    Either way the hit must carry every content-identifying query parameter of the gold URL (news?id=100 is not
+    news?id=200). Extra parameters on the hit are ignored."""
     if not gold_url:
         return None
     gold, gold_host = _url_key(gold_url), _host(gold_url)
     gold_tail = Path(urlparse(gold_url).path).name.lower()
+    gold_params = _content_params(gold_url)
     for rank, row in enumerate(hits, 1):
         url = row.get("url") or ""
-        if _url_key(url) == gold or (gold_host == _host(url) and gold_tail and gold_tail in urlparse(url).path.lower()):
+        same_page = _url_key(url) == gold or (gold_host == _host(url) and gold_tail and gold_tail in urlparse(url).path.lower())
+        if same_page and gold_params <= _content_params(url):
             return rank
     return None
 
